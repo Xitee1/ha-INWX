@@ -1,6 +1,12 @@
 {
   "entity": {
     "binary_sensor": {
+      "balance_insufficient": {
+        "default": "mdi:wallet",
+        "state": {
+          "on": "mdi:wallet-outline"
+        }
+      },
       "transfer_lock": {
         "default": "mdi:lock",
         "state": {

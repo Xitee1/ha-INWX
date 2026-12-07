@@ -59,6 +59,9 @@
   },
   "entity": {
     "binary_sensor": {
+      "balance_insufficient": {
+        "name": "Balance for renewals"
+      },
       "transfer_lock": {
         "name": "Transfer lock"
       }

@@ -13,7 +13,8 @@
 
 Custom integration that monitors an [INWX](https://www.inwx.de/) account through the
 DomRobot API (JSON-RPC): domains, renewal dates, renewal prices and the account balance. A
-repair issue warns when the balance does not cover the upcoming automatic renewals.
+binary sensor and a repair issue show when the balance does not cover the upcoming automatic
+renewals.
 
 Intended mainly for `.de` domains, where WHOIS does not provide an expiration date.
 
@@ -57,7 +58,7 @@ To change them manually, use **Reconfigure** in the integration menu.
 |--------|---------|-------------|
 | Forecast period | 30 days | Period in which automatic renewals are added up and compared with the available balance (1–365 days). |
 | Prices including VAT | on | Use renewal prices including VAT. Turn off if the account is billed net. |
-| Repair issue for low balance | on | Show a repair issue when the available balance does not cover the automatic renewals in the forecast period. |
+| Repair issue for low balance | on | Show a repair issue when the available balance does not cover the automatic renewals in the forecast period. The binary sensor **Balance for renewals** stays available. |
 
 ## Entities
 
@@ -68,6 +69,7 @@ To change them manually, use **Reconfigure** in the integration menu.
 | Available balance | Sensor (monetary) | Available balance according to INWX (`available`). |
 | Renewal costs in forecast period | Sensor (monetary) | Sum of the renewal prices of all automatic renewals up to the end of the forecast period. |
 | Next renewal | Sensor (timestamp) | Earliest renewal date of all domains with automatic renewal. |
+| Balance for renewals | Binary sensor (problem) | `OK` if the available balance covers the renewal costs in the forecast period, `Problem` if it does not. |
 
 ### One device per domain
 
@@ -84,12 +86,16 @@ To change them manually, use **Reconfigure** in the integration menu.
 New domains get a device automatically on the next update. Domains that leave the account
 are removed together with their device.
 
-## Repair issue for low balance
+## Low balance
 
-If the renewal costs in the forecast period are higher than the available balance, Home
-Assistant shows a repair issue under **Settings → System → Repairs**. The issue disappears on
-the next update after the balance covers the costs again. The option **Repair issue for low
-balance** turns it off.
+If the renewal costs in the forecast period are higher than the available balance:
+
+- the binary sensor **Balance for renewals** is `Problem`,
+- Home Assistant shows a repair issue under **Settings → System → Repairs**.
+
+On the next update after the balance covers the costs again, the binary sensor is `OK` and
+the repair issue disappears. The option **Repair issue for low balance** turns off only the
+repair issue.
 
 ### Calculation
 
@@ -102,8 +108,8 @@ balance** turns it off.
   account.
 
 Example: balance €5.00, renewal of domain A in 25 days (€4.76) and of domain B in 29 days
-(€4.76). With a forecast period of 30 days, the costs are €9.52 and the repair issue is
-shown.
+(€4.76). With a forecast period of 30 days, the costs are €9.52, the binary sensor is
+`Problem` and the repair issue is shown.
 
 ## Data updates
 

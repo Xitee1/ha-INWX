@@ -9,11 +9,18 @@ from homeassistant.components.binary_sensor import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
 
-from .coordinator import InwxConfigEntry
-from .entity import InwxDomainEntity, async_setup_domain_entities
+from .coordinator import InwxConfigEntry, balance_insufficient, calculate_renewal_costs
+from .entity import InwxAccountEntity, InwxDomainEntity, async_setup_domain_entities
 
 PARALLEL_UPDATES = 0
+
+BALANCE_INSUFFICIENT = BinarySensorEntityDescription(
+    key="balance_insufficient",
+    translation_key="balance_insufficient",
+    device_class=BinarySensorDeviceClass.PROBLEM,
+)
 
 TRANSFER_LOCK = BinarySensorEntityDescription(
     key="transfer_lock",
@@ -28,6 +35,10 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up INWX binary sensors."""
+    async_add_entities(
+        [InwxBalanceInsufficientBinarySensor(entry.runtime_data, BALANCE_INSUFFICIENT)]
+    )
+
     async_setup_domain_entities(
         entry,
         async_add_entities,
@@ -35,6 +46,22 @@ async def async_setup_entry(
             InwxTransferLockBinarySensor(coordinator, TRANSFER_LOCK, ro_id)
         ],
     )
+
+
+class InwxBalanceInsufficientBinarySensor(InwxAccountEntity, BinarySensorEntity):
+    """Binary sensor that is on when the balance does not cover upcoming renewals."""
+
+    @property
+    @override
+    def is_on(self) -> bool:
+        """Return true if the renewal costs exceed the available balance."""
+        costs = calculate_renewal_costs(
+            self.coordinator.data,
+            dt_util.utcnow(),
+            self.coordinator.forecast_days,
+            self.coordinator.include_vat,
+        )
+        return balance_insufficient(self.coordinator.data, costs)
 
 
 class InwxTransferLockBinarySensor(InwxDomainEntity, BinarySensorEntity):
