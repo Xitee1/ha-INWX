@@ -5,6 +5,8 @@
 
 > [!NOTE]
 > **AI-generated:** The code, tests and documentation of this project were created with AI.
+> 
+> This project is in active use by myself, so it will receive maintenance from time to time.
 
 Custom integration that monitors an [INWX](https://www.inwx.de/) account through the
 DomRobot API (JSON-RPC): domains, renewal dates, renewal prices and the account balance. A
