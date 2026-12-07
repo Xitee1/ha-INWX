@@ -3,13 +3,8 @@
 ![Status: Work in Progress](https://img.shields.io/badge/status-WIP-orange)
 ![AI-generated](https://img.shields.io/badge/code-AI--generated-blueviolet)
 
-> [!WARNING]
-> **Work in Progress:** This integration has only been tested briefly with a real INWX account.
-> Features and entities may still change.
-
 > [!NOTE]
-> **AI-generated:** The code, tests and documentation of this project were created with AI
-> (Claude Code, Anthropic).
+> **AI-generated:** The code, tests and documentation of this project were created with AI.
 
 Custom integration that monitors an [INWX](https://www.inwx.de/) account through the
 DomRobot API (JSON-RPC): domains, renewal dates, renewal prices and the account balance. A
