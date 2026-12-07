@@ -97,6 +97,11 @@ def calculate_renewal_costs(
     return round(costs, 2)
 
 
+def balance_insufficient(data: InwxData, costs: float) -> bool:
+    """Return true if the renewal costs exceed the available balance."""
+    return costs > data.balance.available
+
+
 def next_renewal(data: InwxData) -> datetime | None:
     """Return the date of the next automatic renewal."""
     return min(
@@ -186,7 +191,7 @@ class InwxCoordinator(DataUpdateCoordinator[InwxData]):
             data, dt_util.utcnow(), self.forecast_days, self.include_vat
         )
         issue_id = balance_issue_id(self.config_entry)
-        if not self.balance_issue or costs <= data.balance.available:
+        if not self.balance_issue or not balance_insufficient(data, costs):
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)
             return
         ir.async_create_issue(

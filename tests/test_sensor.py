@@ -37,6 +37,7 @@ from .conftest import CUSTOMER_ID, DOMAINS, NOW, PRICE_DE, PRICES, make_domain
 BALANCE = "sensor.inwx_testuser_available_balance"
 RENEWAL_COSTS = "sensor.inwx_testuser_renewal_costs_in_forecast_period"
 NEXT_RENEWAL = "sensor.inwx_testuser_next_renewal"
+BALANCE_INSUFFICIENT = "binary_sensor.inwx_testuser_balance_for_renewals"
 
 
 def balance_issue(hass: HomeAssistant, entry: MockConfigEntry) -> ir.IssueEntry | None:
@@ -69,6 +70,7 @@ async def test_account_sensors(
     assert balance.attributes["unit_of_measurement"] == "EUR"
     assert hass.states.get(RENEWAL_COSTS).state == "9.52"
     assert hass.states.get(NEXT_RENEWAL).state == (NOW + timedelta(days=25)).isoformat()
+    assert hass.states.get(BALANCE_INSUFFICIENT).state == STATE_ON
 
 
 async def test_balance_issue(
@@ -102,9 +104,10 @@ async def test_balance_issue_deleted_after_top_up(
     mock_config_entry: MockConfigEntry,
     frozen_time: FrozenDateTimeFactory,
 ) -> None:
-    """Test that the repair issue is deleted when the balance covers the renewals."""
+    """Test the repair issue and the binary sensor after the balance covers the renewals."""
     await setup_entry(hass, mock_config_entry)
     assert balance_issue(hass, mock_config_entry) is not None
+    assert hass.states.get(BALANCE_INSUFFICIENT).state == STATE_ON
 
     mock_client.get_balance.return_value = InwxBalance(available=9.52, locked=0.0, credit_limit=0.0)
     frozen_time.tick(SCAN_INTERVAL)
@@ -112,12 +115,13 @@ async def test_balance_issue_deleted_after_top_up(
     await hass.async_block_till_done()
 
     assert balance_issue(hass, mock_config_entry) is None
+    assert hass.states.get(BALANCE_INSUFFICIENT).state == STATE_OFF
 
 
 async def test_balance_issue_disabled(
     hass: HomeAssistant, mock_client: MagicMock, mock_config_entry: MockConfigEntry
 ) -> None:
-    """Test that the option turns the repair issue off."""
+    """Test that the option turns the repair issue off but not the binary sensor."""
     await setup_entry(hass, mock_config_entry)
     assert balance_issue(hass, mock_config_entry) is not None
 
@@ -129,6 +133,7 @@ async def test_balance_issue_disabled(
     await hass.async_block_till_done()
 
     assert balance_issue(hass, mock_config_entry) is None
+    assert hass.states.get(BALANCE_INSUFFICIENT).state == STATE_ON
 
 
 async def test_domain_sensors(
@@ -227,6 +232,7 @@ async def test_entities_unavailable_after_failed_update(
     await hass.async_block_till_done()
 
     assert hass.states.get(BALANCE).state == STATE_UNAVAILABLE
+    assert hass.states.get(BALANCE_INSUFFICIENT).state == STATE_UNAVAILABLE
     assert hass.states.get("sensor.example_de_renewal_date").state == STATE_UNAVAILABLE
 
 

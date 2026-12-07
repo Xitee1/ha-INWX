@@ -59,6 +59,9 @@
   },
   "entity": {
     "binary_sensor": {
+      "balance_insufficient": {
+        "name": "Guthaben für Verlängerungen"
+      },
       "transfer_lock": {
         "name": "Transfersperre"
       }
